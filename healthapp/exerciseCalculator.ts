@@ -1,3 +1,5 @@
+import { isNotNumber, isNotPositive } from "./utils.ts";
+
 interface ExerciseData {
     periodLength: number;
     trainingDays: number;
@@ -11,6 +13,47 @@ interface ExerciseData {
 interface rating {
     ratingValue: number;
     ratingDescription: string;
+}
+
+interface exerciseCalcultorValues {
+    hoursList: number[],
+    target: number
+}
+
+const parseArguments = (args: string[]): exerciseCalcultorValues => {
+    /* parseArguments function info: 
+        - args[2] has the target value
+        - args[3] to args[args.length - 1] has the array with hours by day
+    */
+    // Validate amout entries
+    if (args.length < 4) throw new Error('Not enough arguments');
+
+    // Validate target
+    if (isNotNumber(args[2])) {
+        throw new Error('The first provided value was not number!');
+    }
+
+    // Validate positive values
+    if (isNotPositive(args[2])) {
+        throw new Error('The first provided value were not positive!');
+    }
+
+    // Array's validation
+    const hoursList: number[] = [];
+
+    for (let i = 3; i < args.length; i++) { // Array values start from args[3] position
+        if (isNotNumber(args[i])) throw new Error('Provided values for hours by day were not numbers!');
+        if (isNotPositive(args[i])) throw new Error('Provided values for hours by day were not positives!');
+
+        hoursList.push(Number(args[i]));
+    }
+    
+    
+
+    return {
+        hoursList: hoursList,
+        target: Number(args[2])
+    }
 }
 
 
@@ -68,6 +111,13 @@ const calculateExercise = (hoursByDay: number[], target: number): ExerciseData =
     }
 }
 
-
-// Call the function
-console.log(calculateExercise([3, 0, 2, 4.5, 0, 0, 1], 2));
+try {
+    const {hoursList, target} = parseArguments(process.argv);
+    console.log(calculateExercise(hoursList, target));
+} catch (error: unknown) {
+    let errorMessage = 'Something bad happened.';
+    if (error instanceof Error) {
+        errorMessage += ' Error: ' + error.message;
+    }
+    console.log(errorMessage);
+}
